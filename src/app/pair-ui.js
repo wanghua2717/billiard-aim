@@ -27,8 +27,13 @@ function setup(root) {
     qr: el('canvas', { hidden: true }, box),
     video: el('video', { hidden: true }, box),
     code: el('div', { className: 'code' }, box),
+    diag: el('div', { className: 'code' }, box),
   };
 }
+
+const showDiag = (ui) => (d) => {
+  ui.diag.textContent = `诊断：${d.mode} · 画面 ${d.w}×${d.h} · 状态 ${d.ready}${d.paused ? ' 暂停' : ''} · 已识别 ${d.tries} 帧`;
+};
 
 function clickOnce(btn, text) {
   btn.hidden = false;
@@ -44,7 +49,7 @@ export async function pairAsHost(root, video) {
   await openRearCamera(video);
   ui.msg.textContent = '正在生成邀请码…';
   const { link, offerCode } = await PeerLink.host();
-  ui.code.textContent = offerCode;
+  ui.code.textContent = `邀请码 ${offerCode.length} 字符：${offerCode}`;
   ui.qr.hidden = false;
   await renderQr(ui.qr, offerCode);
   ui.msg.textContent = '第 2 步：用手机 B（观看端）扫描下面的码。手机 B 出现回执码后，点下面按钮扫描它。';
@@ -56,7 +61,7 @@ export async function pairAsHost(root, video) {
   ui.video.playsInline = true;
   await ui.video.play();
   ui.msg.textContent = '对准手机 B 上的回执码…';
-  const answer = await scanQr(ui.video);
+  const answer = await scanQr(ui.video, undefined, showDiag(ui));
   ui.video.hidden = true;
   ui.msg.textContent = '正在连接…';
   await link.acceptAnswer(answer);
@@ -72,13 +77,13 @@ export async function pairAsGuest(root) {
   await clickOnce(ui.btn, '扫描邀请码');
   ui.video.hidden = false;
   await openRearCamera(ui.video, { width: 640 });
-  const offer = await scanQr(ui.video);
+  const offer = await scanQr(ui.video, undefined, showDiag(ui));
   ui.video.srcObject.getTracks().forEach((t) => t.stop());
   ui.video.srcObject = null;
   ui.video.hidden = true;
   ui.msg.textContent = '正在生成回执码…';
   const { link, answerCode } = await PeerLink.guest(offer);
-  ui.code.textContent = answerCode;
+  ui.code.textContent = `回执码 ${answerCode.length} 字符：${answerCode}`;
   ui.qr.hidden = false;
   await renderQr(ui.qr, answerCode);
   ui.msg.textContent = '第 2 步：在手机 A 上点「扫描手机 B 的回执码」，对准下面的码。';

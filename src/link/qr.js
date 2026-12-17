@@ -22,17 +22,20 @@ export async function openRearCamera(video, opts = {}) {
 }
 
 /** 从正在播放的 video 中持续识别，直到读到二维码。 */
-export async function scanQr(video, signal) {
+export async function scanQr(video, signal, onTick) {
   const detector =
     'BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats?.())?.includes('qr_code')
       ? new window.BarcodeDetector({ formats: ['qr_code'] })
       : null;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let tries = 0;
   for (;;) {
     if (signal?.aborted) throw new Error('已取消扫描');
     await new Promise((r) => requestAnimationFrame(r));
+    onTick?.({ mode: detector ? 'BarcodeDetector' : 'jsQR', tries, ready: video.readyState, w: video.videoWidth, h: video.videoHeight, paused: video.paused });
     if (video.readyState < 2) continue;
+    tries++;
     if (detector) {
       const codes = await detector.detect(video).catch(() => []);
       if (codes.length) return codes[0].rawValue;
