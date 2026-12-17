@@ -42,8 +42,17 @@ function clickOnce(btn, text) {
 }
 
 /** 拍摄端：先开摄像头（拿到权限后浏览器才会给出真实局域网地址），再生成邀请码，再扫回执。 */
+function checkSupport(ui) {
+  if (!PeerLink.isSupported()) {
+    ui.btn.hidden = true;
+    ui.msg.innerHTML = '<b style="color:#f66">当前浏览器不支持手机直连（WebRTC）。</b><br>请不要在微信 / QQ 里打开，改用 Chrome、Edge、Safari 或手机自带浏览器打开本网址。';
+    throw new Error('浏览器不支持 WebRTC');
+  }
+}
+
 export async function pairAsHost(root, video) {
   const ui = setup(root);
+  checkSupport(ui);
   ui.msg.textContent = '第 1 步：点击开始，允许使用摄像头。';
   await clickOnce(ui.btn, '开始配对');
   await openRearCamera(video);
@@ -73,6 +82,7 @@ export async function pairAsHost(root, video) {
 /** 观看端：扫邀请码，显示回执码，等待连接。 */
 export async function pairAsGuest(root) {
   const ui = setup(root);
+  checkSupport(ui);
   ui.msg.textContent = '第 1 步：点击后对准手机 A（拍摄端）上的邀请码。';
   await clickOnce(ui.btn, '扫描邀请码');
   ui.video.hidden = false;

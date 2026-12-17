@@ -103,3 +103,19 @@ describe('PeerLink', () => {
     expect(states).toEqual(['open']);
   });
 });
+
+describe('PeerLink browser support', () => {
+  test('falls back to webkitRTCPeerConnection', async () => {
+    delete globalThis.RTCPeerConnection;
+    globalThis.webkitRTCPeerConnection = MockPC;
+    const { offerCode } = await PeerLink.host();
+    expect(offerCode).toBe(minifySdp(OFFER));
+    delete globalThis.webkitRTCPeerConnection;
+  });
+
+  test('throws a readable Chinese error when WebRTC is missing', async () => {
+    delete globalThis.RTCPeerConnection;
+    await expect(PeerLink.guest('x')).rejects.toThrow(/不支持.*Chrome/);
+    expect(PeerLink.isSupported()).toBe(false);
+  });
+});

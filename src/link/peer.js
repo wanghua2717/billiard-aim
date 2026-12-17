@@ -21,7 +21,20 @@ function waitGathering(pc) {
   });
 }
 
+const UNSUPPORTED =
+  '当前浏览器不支持手机直连（WebRTC）。请不要在微信 / QQ 里打开，改用 Chrome、Edge、Safari 或手机自带浏览器打开本网址。';
+
+function newPc() {
+  const Ctor = globalThis.RTCPeerConnection || globalThis.webkitRTCPeerConnection;
+  if (!Ctor) throw new Error(UNSUPPORTED);
+  return new Ctor({ iceServers: [] });
+}
+
 export class PeerLink {
+  static isSupported() {
+    return Boolean(globalThis.RTCPeerConnection || globalThis.webkitRTCPeerConnection);
+  }
+
   constructor(pc) {
     this.pc = pc;
     this.dc = null;
@@ -33,7 +46,7 @@ export class PeerLink {
   }
 
   static async host() {
-    const pc = new RTCPeerConnection({ iceServers: [] });
+    const pc = newPc();
     const link = new PeerLink(pc);
     link.attach(pc.createDataChannel('aim', { ordered: true }));
     await pc.setLocalDescription(await pc.createOffer());
@@ -42,7 +55,7 @@ export class PeerLink {
   }
 
   static async guest(offerCode) {
-    const pc = new RTCPeerConnection({ iceServers: [] });
+    const pc = newPc();
     const link = new PeerLink(pc);
     pc.ondatachannel = (e) => link.attach(e.channel);
     await pc.setRemoteDescription({ type: 'offer', sdp: expandSdp(offerCode, 'offer') });
