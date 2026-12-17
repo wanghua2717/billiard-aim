@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>观看端 · 台球瞄准线</title>
+<style>body{margin:0;background:#10241a}</style>
 </head>
 <body>
-<h1>观看端</h1>
+<div id="app"></div>
+
+<script type="module">
+import { pairAsGuest } from './src/app/pair-ui.js'; import { mountChat } from './src/app/chat-test.js'; pairAsGuest(document.getElementById('app')).then((l) => mountChat(document.getElementById('app'), l, '观看端')).catch((e) => { document.getElementById('app').insertAdjacentHTML('beforeend', '<p style=color:#f66>出错：' + e.message + '</p>'); });
+</script>
 </body>
 </html>

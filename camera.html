@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>拍摄端 · 台球瞄准线</title>
+<style>body{margin:0;background:#10241a}</style>
 </head>
 <body>
-<h1>拍摄端</h1>
+<div id="app"></div>
+<video id="cam" hidden playsinline muted></video>
+<script type="module">
+import { pairAsHost } from './src/app/pair-ui.js'; import { mountChat } from './src/app/chat-test.js'; const v = document.getElementById('cam'); pairAsHost(document.getElementById('app'), v).then((l) => mountChat(document.getElementById('app'), l, '拍摄端')).catch((e) => { document.getElementById('app').insertAdjacentHTML('beforeend', '<p style=color:#f66>出错：' + e.message + '</p>'); });
+</script>
 </body>
 </html>
